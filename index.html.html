@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repositorio de Artículos</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 1100px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+
+    .dropdown {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .dropdown-btn {
+      width: 100%;
+      text-align: left;
+      background: #eee;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background: white;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .dropdown-content div {
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .dropdown-content div:hover {
+      background: #f0f0f0;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .card {
+      background: #fafafa;
+      border-radius: 15px;
+      padding: 15px;
+      width: 260px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card h3 { margin: 5px 0; }
+    .card p { margin: 3px 0; }
+
+    iframe {
+      width: 100%;
+      height: 150px;
+      border-radius: 10px;
+      border: none;
+      margin: 10px 0;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 5px;
+      color: #667eea;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+<body>
+
+<h1>📚 Repositorio de Artículos</h1>
+
+<div class="container">
+
+<form id="uploadForm">
+  <input type="text" id="nombre" placeholder="Nombre del artículo" required>
+  <input type="text" id="autor" placeholder="Autor" required>
+  <input type="text" id="tema" placeholder="Etiqueta / temática" required>
+  <input type="file" id="archivo" required>
+  <button type="submit">Subir</button>
+</form>
+
+<div class="dropdown">
+  <button class="dropdown-btn" id="dropdownBtn">Filtrar por etiqueta ▼</button>
+  <div class="dropdown-content" id="dropdownContent"></div>
+</div>
+
+<div class="grid" id="repositorio"></div>
+
+</div>
+
+<script>
+  const form = document.getElementById('uploadForm');
+  const repo = document.getElementById('repositorio');
+  const dropdownContent = document.getElementById('dropdownContent');
+  const dropdownBtn = document.getElementById('dropdownBtn');
+
+  let archivos = [];
+  let filtroActual = '';
+
+  dropdownBtn.addEventListener('click', () => {
+    dropdownContent.style.display = dropdownContent.style.display === 'block' ? 'none' : 'block';
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const nombre = document.getElementById('nombre').value;
+    const autor = document.getElementById('autor').value;
+    const tema = document.getElementById('tema').value;
+    const file = document.getElementById('archivo').files[0];
+
+    const url = URL.createObjectURL(file);
+
+    archivos.push({ nombre, autor, tema, url });
+    actualizarEtiquetas();
+    render();
+    form.reset();
+  });
+
+  function actualizarEtiquetas() {
+    const etiquetasUnicas = [...new Set(archivos.map(a => a.tema))];
+    dropdownContent.innerHTML = '';
+
+    etiquetasUnicas.forEach(etiqueta => {
+      const div = document.createElement('div');
+      div.textContent = etiqueta;
+      div.onclick = () => {
+        filtroActual = etiqueta;
+        render();
+      };
+      dropdownContent.appendChild(div);
+    });
+
+    const reset = document.createElement('div');
+    reset.textContent = 'Mostrar todos';
+    reset.onclick = () => {
+      filtroActual = '';
+      render();
+    };
+    dropdownContent.appendChild(reset);
+  }
+
+  function render() {
+    repo.innerHTML = '';
+
+    archivos
+      .filter(a => !filtroActual || a.tema === filtroActual)
+      .forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'card';
+
+        div.innerHTML = `
+          <h3>${a.nombre}</h3>
+          <p><strong>Autor:</strong> ${a.autor}</p>
+          <p><strong>Etiqueta:</strong> ${a.tema}</p>
+          <iframe src="${a.url}"></iframe>
+          <a href="${a.url}" download>⬇ Descargar</a>
+        `;
+
+        repo.appendChild(div);
+      });
+  }
+</script>
+
+</body>
+</html>
